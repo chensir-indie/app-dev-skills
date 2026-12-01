@@ -1,0 +1,51 @@
+/* Shared portrait screenshot composition. Product CSS supplies colors and font faces. */
+#cover[data-portrait] {
+  background:
+    radial-gradient(ellipse 85% 50% at var(--highlight-position, 0% 52%),
+      var(--cover-highlight, #c7d5fa) 0%, transparent 80%),
+    radial-gradient(ellipse 94% 60% at var(--glow-position, 104% 88%),
+      var(--cover-glow, #a1dcca) 0%, transparent 78%),
+    linear-gradient(var(--cover-angle, 150deg), var(--cover-from, #cde9fc),
+      var(--cover-mid, #bfddd9) 52%, var(--cover-to, #a1cdcf));
+  color: var(--cover-ink, #172e43);
+  --headline-size: 8.4cqw;
+  --headline-align: center;
+}
+#cover[data-portrait] #brand { top: 1%; height: 4%; text-align: center; }
+#cover[data-portrait] [data-phone-caption] {
+  inset: 5.5% 8% auto;
+  width: 84%;
+  height: 15%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: center;
+}
+/* Spend spare caption height above short titles; a wrapped title gets its space first. */
+#cover[data-portrait][data-fitted] [data-phone-caption]::before {
+  content: "";
+  flex: 1 1 0;
+  max-height: 12%;
+}
+#cover[data-portrait] #headline { height: 72%; }
+#cover[data-portrait][data-fitted] #headline { height: auto; max-height: 74%; padding: 1.2cqw 0 .8cqw; overflow: visible; }
+#cover[data-portrait] #support { height: 28%; padding: .2cqw 0 0; margin: 0; color: inherit; }
+#cover[data-portrait] [data-phone-frame] {
+  inset: 22% auto auto 50%;
+  width: 76%;
+  height: 76%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: .6cqw solid var(--frame-edge, #4e6571);
+  border-radius: 5.8cqw;
+  background: var(--screen-paper, #fff);
+  box-shadow: 0 1.3cqw 3cqw #162e3b25;
+}
+#cover[data-portrait] [data-phone-frame].has-capture { width: auto; aspect-ratio: var(--screen-ratio); max-width: 90%; }
+#cover[data-portrait] [data-phone-screen] { width: 100%; height: 100%; }
+#cover[data-portrait] .has-capture [data-phone-screen] { padding: 0; }
+#cover[data-portrait] [data-capture] { display: block; width: 100%; height: 100%; object-fit: contain; }
+#cover[data-portrait] .camera, [data-portrait] .orb { display: none; }
+#cover[data-portrait] .phases { top: auto; bottom: 4%; }

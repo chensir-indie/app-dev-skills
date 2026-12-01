@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateProject, cells } from "./contract.mjs";
+import { gradientPasses } from "./portrait.mjs";
 import { inspectPNG } from "./png.mjs";
 import { auditedFields } from "../assets/starter/text.js";
 export async function verify(root) {
@@ -74,11 +75,16 @@ export async function verify(root) {
         errors.push(`${e.file}: missing or invalid text audit ${id}`);
     }
     try {
+      const portrait = m.portraitStandard === 1 && m.project.devices.find(d => d.id === e.device).kind === "phone" && e.height > e.width;
       const info = inspectPNG(
         await readFile(path.join(root, e.file)),
         e.width,
-        e.height,
+        e.height, portrait,
       );
+      if (portrait && (!r.portrait?.lines || !Number.isFinite(r.portrait.screenHeight) ||
+          r.portrait.lines > r.portrait.maxLines || !Number.isInteger(r.portrait.titleInkTopPx) ||
+          r.portrait.titleInkTopPx/e.height < .055 || r.portrait.titleInkTopPx/e.height > .095 || !gradientPasses(info.backgroundColors) || Object.keys(info.backgroundColors).some(k => r.backgroundColors?.[k] !== info.backgroundColors[k])))
+        errors.push(`${e.file}: invalid portrait composition evidence`);
       if (info.sha256 !== r.sha256) errors.push(`${e.file}: hash mismatch`);
     } catch (error) {
       errors.push(`${e.file}: ${error.message}`);
@@ -124,6 +130,7 @@ export async function verify(root) {
     cells: expected.length,
     status: "automated-pass",
     visualReview: m.visualReview,
+    portraitStandard: m.portraitStandard ?? null,
   };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

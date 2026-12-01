@@ -1,5 +1,13 @@
 # Reference decomposition and prompt recipes
 
+For portrait phone screenshots use the [portrait screenshot standard](portrait-screenshots.md).
+
+## Story and headlines
+
+Start with a concrete reason someone would install the app. Give the first cover one short, standalone headline that names the app’s main payoff in everyday words. Read it at store thumbnail size with the subtitle covered and check whether a new reader could say what the app helps them do. Put the supporting example in the subtitle. For each screenshot, pair the user's question with the benefit visible on that screen. Write the benefit or the question in the headline. Use the subtitle for the action and its context. A headline such as “发小红书，省去重写” describes the payoff of adapting a draft. “平台改写” is the navigation label.
+
+Order the screens along a path that exists in the current app, from entry through the user's result. Keep the same note, species or other subject across consecutive steps. When there are multiple destinations, select the one that serves the cover story, or present the alternatives explicitly as branches. Read just the headlines in store order, then follow the same path in the app or its current navigation code to check the transitions and claims.
+
 ## Make a measurable visual brief
 
 Derive the story from the target app’s actual features and audience. A finance app might show spending insights; a fitness app might show workouts; a travel app might show trip planning. These are examples, not required slides. Choose branding, palette, device composition and feature illustrations from the brief. Use the motion recipe only for a real motion-related feature or an explicitly illustrative concept.
@@ -42,7 +50,7 @@ Use the simplest mode that preserves the approved visual quality and editability
 
 For the master, save an equal-width reference/render comparison and record the title-to-canvas ratio, text box and device bounds, top inset, title-to-device gap, camera angle and crop. Record the actual font/weight and script-specific leading. A baseline observation is enough when the reference cannot be measured exactly; label estimates.
 
-For the series, check consistent base type and margin tokens, a distinct benefit on each slide, deliberate brand-lockup placement, and the real feature detail that supports each claim. Dynamic covers need distinct visible phases; emoji need expressive poses. Inspect images at native size and thumbnail scale. Rewriting long localized copy comes before shrinking it; inspect the manifest's text scales across all slides to catch one conspicuously small heading.
+For the series, check consistent base type and margin tokens, a distinct benefit on each slide, deliberate brand-lockup placement, and the real feature detail that supports each claim. Dynamic covers need distinct visible phases; emoji need expressive poses. Inspect images at native size and thumbnail scale. Write the headlines as a set: use consistent terminology, sentence form and punctuation, and give each slide a distinct feature or benefit. Set the title size from the longest headline in each language and format. Rewrite outliers before reducing the shared size. The export manifest records computed headline typography and reports per-slide drift. Check actual glyphs and line breaks on the contact sheet, including comparable banner layouts.
 
 Completion means every comparison category is addressed with evidence or a stated difference. Ask the user only when a missing creative decision changes the outcome; record existing approvals without asking again. The visual reviewer can be the agent if it actually inspects the images, but must not invent a human approval.
 

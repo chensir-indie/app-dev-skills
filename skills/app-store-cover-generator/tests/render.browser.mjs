@@ -61,7 +61,12 @@ test("browser detects clipping, occlusion, collision and missing images", async 
       const a = document.querySelector("#headline");
       const b = a.cloneNode(true);
       b.id = "duplicate";
-      Object.assign(b.style, { position: "absolute", inset: "0" });
+      const position = a.getBoundingClientRect(), header = a.parentElement.getBoundingClientRect();
+      Object.assign(b.style, {
+        position: "absolute", left: (position.left-header.left)+"px", top: (position.top-header.top)+"px",
+        width: position.width+"px", height: position.height+"px", fontSize: getComputedStyle(a).fontSize,
+        fontWeight: getComputedStyle(a).fontWeight, lineHeight: getComputedStyle(a).lineHeight
+      });
       a.parentElement.append(b);
     });
     assert.ok(

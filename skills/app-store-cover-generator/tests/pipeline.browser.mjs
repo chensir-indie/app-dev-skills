@@ -104,6 +104,30 @@ for (const [name, url, reason] of [
         m.results.some((r) => r.issues.some((x) => x.reason === reason)),
       );
     }));
+test("export detects a separate gradient on the second cover", () =>
+  fixture(async ({ root, tmp, p }) => {
+    const css = path.join(root, "style.css");
+    await writeFile(css, (await readFile(css, "utf8")) +
+      `\n#cover[data-slide="${p.slides[1].id}"] { --cover-mid: #dca590; }`);
+    const out = path.join(tmp, "out");
+    await assert.rejects(run(process.execPath, ["scripts/export.mjs", root, out], { cwd: repo }));
+    const report = JSON.parse(await readFile(path.join(out, "manifest.json"), "utf8"));
+    assert.ok(report.results.find(cell => cell.slide === p.slides[1].id)
+      .issues.some(issue => issue.reason === "inconsistent-series-background"));
+  }));
+test("export detects a slide-specific title weight", () =>
+  fixture(async ({ root, tmp, p }) => {
+    const css = path.join(root, "style.css");
+    await writeFile(css, (await readFile(css, "utf8")) +
+      `
+#cover[data-slide="${p.slides[1].id}"] #headline { font-weight: 400; }`);
+    const out = path.join(tmp, "out");
+    await assert.rejects(run(process.execPath, ["scripts/export.mjs", root, out], { cwd: repo }));
+    const manifest = JSON.parse(await readFile(path.join(out, "manifest.json"), "utf8"));
+    assert.ok(manifest.results.some((r) => r.issues.some(
+      (issue) => issue.reason === "inconsistent-headline" && issue.key === "weight"
+    )));
+  }));
 test("export detects source changed between cells", () =>
   fixture(async ({ root, tmp }) => {
     const css = path.join(root, "style.css");
@@ -148,6 +172,12 @@ test("capture-based layouts can omit synthetic UI copy and repeated branding", (
   fixture(async ({ root, tmp, p }) => {
     p.textFields = ["headline", "support"];
     p.showBrand = false;
+    // The same declared device/locale source is used for rendering and audit.
+    const { PNG } = await import("pngjs");
+    const capture = new PNG({ width: 180, height: 390 });
+    capture.data.fill(255);
+    await writeFile(path.join(root, "media", "screen.png"), PNG.sync.write(capture));
+    for (const slide of p.slides) slide.captures = {phone: {"en-US": "media/screen.png"}};
     for (const slide of p.slides)
       for (const copy of Object.values(slide.copy)) {
         delete copy.uiTitle;
@@ -180,4 +210,52 @@ test("capture-based layouts can omit synthetic UI copy and repeated branding", (
         { cwd: repo },
       ),
     );
+  }));
+
+test("portrait checks use painted layers, wrapped lines and measured device bounds", async () => {
+  const { measurePortrait } = await import("../scripts/portrait.mjs");
+  const server = await serve(path.join(repo, "assets/starter"));
+  const browser = await chromium.launch({channel: process.env.PLAYWRIGHT_CHANNEL || undefined});
+  try {
+    const page = await browser.newPage();
+    await page.goto(server.url + "/?export=1&locale=zh-Hans");
+    await page.waitForFunction(() => window.coverReady);
+    const check = async (locale) => (await page.evaluate(measurePortrait, {locale})).issues.map(i => i.reason);
+    assert.deepEqual(await check("zh-Hans"), []);
+    await page.addStyleTag({content: '#cover::before{content:"";position:absolute;inset:0;background-image:url(media/waves.svg)}'});
+    await page.evaluate(() => {
+      document.querySelector("#headline h1").textContent = "一句\n两句";
+      document.querySelector("[data-phone-frame]").style.height = "35%";
+    });
+    const issues = await check("zh-Hans");
+    for (const expected of ["portrait-background-art", "portrait-headline-lines", "portrait-frame-geometry", "portrait-screen-geometry"])
+      assert.ok(issues.includes(expected), expected);
+    assert.ok(!(await check("ar-SA")).includes("portrait-headline-lines"));
+    await page.evaluate(() => {
+      const title = document.querySelector("#headline h1");
+      title.style.width = "2em";
+      title.textContent = "第一第二第三第四";
+    });
+    assert.ok((await check("en-US")).includes("portrait-headline-lines"));
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+});
+
+test("export measures the headline's visible top even when its caption box is correctly positioned", () =>
+  fixture(async ({root, tmp, p}) => {
+    p.slides = p.slides.slice(0,1);
+    p.slides[0].copy["en-US"].headline = "Notes";
+    await writeFile(path.join(root, "project.json"), JSON.stringify(p));
+    const css = path.join(root, "portrait.css");
+    await writeFile(css, await readFile(css, "utf8") +
+      "\n#cover[data-portrait][data-fitted] #headline { padding-top: 10cqw; }");
+    const out = path.join(tmp, "ink");
+    await assert.rejects(run(process.execPath, ["scripts/export.mjs", root, out], {cwd: repo}));
+    const manifest = JSON.parse(await readFile(path.join(out, "manifest.json")));
+    const cell = manifest.results[0];
+    assert.ok(Math.abs(cell.portrait.captionTop-.055) < .002);
+    assert.ok(cell.portrait.titleInkTopPx / cell.height > .095);
+    assert.ok(cell.issues.some(i => i.reason === "portrait-title-top-margin"));
   }));

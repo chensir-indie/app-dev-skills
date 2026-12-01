@@ -42,6 +42,8 @@ document.documentElement.lang = locale.id;
 document.documentElement.dir = locale.direction;
 const cover = document.getElementById("cover");
 cover.className = device.kind;
+const portrait = device.kind === "phone" && device.height > device.width;
+cover.toggleAttribute("data-portrait", portrait);
 const typography = localeInfo(locale.id);
 cover.style.fontFamily = fontStack(
   locale.fontFamilies ?? typography.fontFamilies,
@@ -80,7 +82,19 @@ for (const field of defaultTextFields) {
 if (slide.showBrand ?? project.showBrand ?? true)
   document.querySelector("#brand [data-text]").textContent = project.app;
 else document.getElementById("brand")?.remove();
-document.getElementById("art").src = slide.art[locale.id] ?? slide.art.shared;
+const frame = document.querySelector("[data-phone-frame]");
+if (slide.captures?.[device.id]) {
+  const capture = new Image();
+  capture.dataset.capture = "";
+  capture.alt = "";
+  capture.src = slide.captures[device.id][locale.id];
+  await capture.decode();
+  frame.style.setProperty("--screen-ratio", capture.naturalWidth + "/" + capture.naturalHeight);
+  frame.classList.add("has-capture");
+  frame.querySelector(".screen").replaceChildren(capture);
+} else {
+  document.getElementById("art").src = slide.art[locale.id] ?? slide.art.shared;
+}
 if (slide.phases) {
   const strip = document.createElement("div");
   strip.className = "phases";
@@ -91,7 +105,7 @@ if (slide.phases) {
     img.alt = `Motion phase ${i + 1}`;
     strip.append(img);
   }
-  cover.append(strip);
+  (portrait ? frame : cover).append(strip);
 }
 await document.fonts.ready;
 await Promise.all([...document.images].map((img) => img.decode()));
@@ -102,14 +116,21 @@ for (const box of document.querySelectorAll("[data-text-box]")) {
   const fits = () =>
     text.scrollWidth <= box.clientWidth + 1 &&
     text.scrollHeight <= box.clientHeight + 1;
-  while (!fits() && scale > project.minTextScale) {
-    scale = Math.max(
-      project.minTextScale,
-      Math.round((scale - 0.01) * 100) / 100,
-    );
-    text.style.fontSize = `${base * scale}px`;
+  // A deck uses one fitted headline size for each language and device.
+  const original = text.textContent;
+  const samples = box.id === "headline"
+    ? project.slides.map((item) => item.copy[locale.id].headline)
+    : [original];
+  for (const sample of samples) {
+    text.textContent = sample;
+    while (!fits() && scale > project.minTextScale) {
+      scale = Math.max(project.minTextScale, Math.round((scale - 0.01) * 100) / 100);
+      text.style.fontSize = `${base * scale}px`;
+    }
   }
+  text.textContent = original;
   box.dataset.textScale = String(scale);
   box.dataset.overflow = String(!fits());
 }
+cover.toggleAttribute("data-fitted", true);
 window.coverReady = true;

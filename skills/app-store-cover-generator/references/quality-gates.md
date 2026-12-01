@@ -1,5 +1,7 @@
 # Quality gates and troubleshooting
 
+For portrait phone screenshots use the [portrait screenshot standard](portrait-screenshots.md).
+
 ## What the bundled tools actually check
 
 - Project: explicit copy, canonical IDs/order, legal filename components, duplicate IDs, dimensions, art paths and provenance.

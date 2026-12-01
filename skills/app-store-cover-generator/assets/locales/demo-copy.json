@@ -327,13 +327,13 @@
     },
     "ja": {
       "capture": {
-        "headline": "ここから始める\nもっと見つかる",
+        "headline": "新しい発見",
         "support": "大切なものを、ひとつの場所に。",
         "uiTitle": "あなたのスペース",
         "uiBody": "大切なことのために、ゆとりを。"
       },
       "motion": {
-        "headline": "小さな動き\n自分らしい表情",
+        "headline": "動きのある画面",
         "support": "波の動きで、ページに彩りを。",
         "uiTitle": "新しい視点",
         "uiBody": "自分らしいリズムを見つけよう。"
@@ -355,13 +355,13 @@
     },
     "ko": {
       "capture": {
-        "headline": "여기서 시작\n더 많이 발견",
+        "headline": "새로운 발견",
         "support": "필요한 모든 것을 한곳에.",
         "uiTitle": "나만의 공간",
         "uiBody": "소중한 것을 위한 여유를 만드세요."
       },
       "motion": {
-        "headline": "작은 움직임\n나만의 개성",
+        "headline": "움직이는 화면",
         "support": "물결로 페이지에 생기를 더해요.",
         "uiTitle": "새로운 시선",
         "uiBody": "나만의 리듬을 찾아보세요."
@@ -593,13 +593,13 @@
     },
     "te-IN": {
       "capture": {
-        "headline": "ఇక్కడే మొదలు\nమరింత తెలుసుకోండి",
+        "headline": "ఇక్కడ ప్రారంభించండి",
         "support": "అవసరమైనవన్నీ ఒకే చోట.",
         "uiTitle": "మీ స్థలం",
         "uiBody": "ముఖ్యమైన వాటికి చోటివ్వండి."
       },
       "motion": {
-        "headline": "చిన్న కదలిక\nమీ ప్రత్యేకత",
+        "headline": "కదిలే అలలు",
         "support": "అలలు పేజీకి జీవం పోస్తాయి.",
         "uiTitle": "కొత్త దృక్పథం",
         "uiBody": "మీ లయను కనుగొనండి."
@@ -677,13 +677,13 @@
     },
     "zh-Hans": {
       "capture": {
-        "headline": "从这里开始\n发现更多可能",
+        "headline": "发现更多可能",
         "support": "把常用内容汇聚到一起。",
         "uiTitle": "专属空间",
         "uiBody": "为重要的内容，留出更多空间。"
       },
       "motion": {
-        "headline": "一点动态\n多一份个性",
+        "headline": "让页面动起来",
         "support": "用起伏的波浪，演示连续变化。",
         "uiTitle": "新的视角",
         "uiBody": "找到属于自己的节奏。"
@@ -691,13 +691,13 @@
     },
     "zh-Hant": {
       "capture": {
-        "headline": "從這裡開始\n發現更多可能",
+        "headline": "探索更多可能",
         "support": "把常用內容匯聚在一起。",
         "uiTitle": "專屬空間",
         "uiBody": "為重要的內容，留出更多空間。"
       },
       "motion": {
-        "headline": "一點動態\n多一份個性",
+        "headline": "讓頁面動起來",
         "support": "用起伏的波浪，呈現連續變化。",
         "uiTitle": "新的視角",
         "uiBody": "找到屬於自己的節奏。"

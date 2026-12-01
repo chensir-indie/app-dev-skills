@@ -89,6 +89,16 @@ export function validateProject(p) {
   for (const item of [p, ...p.slides])
     if (item.showBrand !== undefined)
       assert(typeof item.showBrand === "boolean", "showBrand must be boolean");
+  for (const slide of p.slides) {
+    if (slide.captures === undefined) continue;
+    for (const device of p.devices) {
+      for (const locale of p.locales) {
+        const capture = slide.captures?.[device.id]?.[locale.id];
+        assert(typeof capture === "string" && /^media\/[a-zA-Z0-9_./-]+$/.test(capture) &&
+          !capture.split("/").includes(".."), `${slide.id}/${device.id}/${locale.id}: missing or invalid capture`);
+      }
+    }
+  }
   for (const s of p.slides)
     if (s.phases !== undefined)
       assert(

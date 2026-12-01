@@ -1,5 +1,7 @@
 # Localization and typography
 
+For portrait phone screenshots use the [portrait screenshot standard](portrait-screenshots.md).
+
 ## Locale selection
 
 The versioned [App Store catalog](../assets/locales/app-store.json) records 50 locale IDs, its source and verification date. It is a preset, not a country-to-language lookup. Check Apple's current list again before store delivery. IDs use canonical BCP 47 base tags without extensions; aliases or casing mistakes are rejected rather than silently changing output paths. `ar-SA` is the store preset; `ar` is still a valid custom rendering locale.

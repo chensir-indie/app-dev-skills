@@ -1,5 +1,7 @@
 # Runnable template contract
 
+For portrait phone screenshots use the [portrait screenshot standard](portrait-screenshots.md).
+
 ## Project data (schemaVersion 1)
 
 See [project.json](../assets/starter/project.json) for a complete example.
@@ -31,7 +33,7 @@ The starter's synthetic UI is a demo. A cover built around an actual app screens
 }
 ```
 
-`textFields` is an optional project-wide unique subset of headline/support/uiTitle/uiBody and must include headline. It controls translation requirements, DOM rendering, exporter copy comparison and required audit boxes. All fields remain required by default for existing projects. Extra copy keys may be retained but are not rendered or audited. Put the real capture in the locale's `art` path and adapt the image sizing/frame CSS to its aspect ratio; this configuration does not itself create a realistic device mockup. Raster UI still requires manual language/content review.
+`textFields` is an optional project-wide unique subset of headline/support/uiTitle/uiBody and must include headline. It controls translation requirements, DOM rendering, exporter copy comparison and required audit boxes. All fields remain required by default for existing projects. Extra copy keys may be retained but are not rendered or audited. For portrait screenshot decks, provide each real image in the device/locale capture map specified in the [portrait screenshot standard](portrait-screenshots.md). The template uses its native aspect ratio. Raster UI still requires manual language/content review.
 
 `showBrand` is an optional boolean, default true, with a per-slide override. A first-slide lockup and later feature-first pages can share the same template. When true, the brand box is required and audited; when false, the starter removes it. This changes branding only, not the declared feature headline.
 

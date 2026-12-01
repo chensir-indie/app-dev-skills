@@ -57,10 +57,16 @@ header {
   width: 84%;
   height: 16%;
 }
+#cover {
+  --headline-size: 8cqw;
+  --headline-weight: 700;
+  --headline-align: start;
+}
 #headline {
   height: 72%;
-  font-size: 8cqw;
-  font-weight: 700;
+  font-size: var(--headline-size);
+  font-weight: var(--headline-weight);
+  text-align: var(--headline-align);
   line-height: var(--headline-leading, 1.2);
   letter-spacing: var(--headline-tracking, -0.045em);
 }
@@ -146,8 +152,8 @@ p {
   /* Two lines of tall joining-script glyphs must fit above the 0.80 floor. */
   height: 21%;
 }
-.tablet #headline {
-  font-size: 6.8cqw;
+#cover.tablet {
+  --headline-size: 6.8cqw;
 }
 .tablet #support {
   font-size: 2.8cqw;

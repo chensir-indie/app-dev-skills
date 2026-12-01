@@ -3,8 +3,9 @@ import path from "node:path";
 import { loadDependency, launchBrowser } from "./runtime.mjs";
 import { serve } from "./server.mjs";
 import { validateProject, cells } from "./contract.mjs";
+import { measurePortrait, gradientPasses } from "./portrait.mjs";
 import { auditCover } from "./audit.mjs";
-import { inspectPNG, sha256 } from "./png.mjs";
+import { inspectPNG, firstHeadlineRow, sha256 } from "./png.mjs";
 import { outsideSource, sourceSnapshot, checkAssets } from "./files.mjs";
 import { textFields, auditedFields } from "../assets/starter/text.js";
 const { chromium } = await loadDependency("playwright");
@@ -34,6 +35,7 @@ try {
 }
 const report = {
   schemaVersion: 1,
+  portraitStandard: 1,
   generatedAt: new Date().toISOString(),
   status: "incomplete",
   visualReview: "pending",
@@ -98,6 +100,9 @@ try {
     });
     return route.abort();
   });
+  const seriesBackgrounds = new Map();
+  const headlineStyles = new Map();
+  const headlineFaces = new Map();
   for (const cell of cells(p)) {
     runtimeErrors = [];
     networkIssues = [];
@@ -122,6 +127,40 @@ try {
         ),
       });
       Object.assign(result, audit);
+      const device = p.devices.find(d => d.id === cell.device);
+      const portrait = device.kind === "phone" && device.height > device.width;
+      if (portrait) {
+        const slide = p.slides.find(s => s.id === cell.slide);
+        const measured = await page.evaluate(measurePortrait, {
+          locale: cell.locale, capture: slide.captures?.[cell.device]?.[cell.locale],
+          requireCapture: !textFields(p).some(field => field === "uiTitle" || field === "uiBody")
+        });
+        result.portrait = measured.measurements;
+        result.issues.push(...measured.issues);
+        const gradient = JSON.stringify(result.portrait.gradientLayers);
+        if (!seriesBackgrounds.has(cell.device)) seriesBackgrounds.set(cell.device, gradient);
+        if (seriesBackgrounds.get(cell.device) !== gradient)
+          result.issues.push({ reason: "inconsistent-series-background" });
+      }
+      const headline = audit.texts.find((text) => text.id === "headline")?.typography;
+      if (headline) {
+        const groups = [
+          [headlineFaces, cell.locale, ["family", "weight", "style"]],
+          [headlineStyles, `${cell.device}/${cell.locale}`, ["size", "leading", "tracking", "alignment"]],
+        ];
+        for (const [styles, group, keys] of groups) {
+          if (!styles.has(group)) styles.set(group, headline);
+          const baseline = styles.get(group);
+          for (const key of keys) {
+            if (baseline[key] !== headline[key]) {
+              result.issues.push({
+                reason: "inconsistent-headline", key,
+                expected: baseline[key], actual: headline[key],
+              });
+            }
+          }
+        }
+      }
       const rendered = await page.evaluate(
         (fields) => ({
           identity: { ...document.querySelector("#cover").dataset },
@@ -158,7 +197,17 @@ try {
         animations: "disabled",
         omitBackground: false,
       });
-      Object.assign(result, inspectPNG(data, cell.width, cell.height));
+      Object.assign(result, inspectPNG(data, cell.width, cell.height, portrait));
+      if (portrait) {
+        const hidden = await page.locator("#cover").screenshot({
+          animations: "disabled", style: "#headline [data-text] { visibility: hidden !important; }"
+        });
+        const row = firstHeadlineRow(data, hidden);
+        result.portrait.titleInkTopPx = row;
+        if (row === null || row / cell.height < .055 || row / cell.height > .095)
+          result.issues.push({reason: "portrait-title-top-margin"});
+      }
+      if (portrait && !gradientPasses(result.backgroundColors)) result.issues.push({ reason: "portrait-gradient-color-range" });
     } catch (error) {
       result.issues.push({ reason: "render-failed", message: error.message });
     }

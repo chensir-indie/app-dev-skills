@@ -94,11 +94,19 @@ export function auditCover(config) {
       if (hit && !el.contains(hit) && !hit.contains(el))
         add("possible-occlusion");
     }
+    const style = getComputedStyle(el);
     texts.push({
       id,
       scale,
-      font: getComputedStyle(el).fontFamily,
-      fontSize: getComputedStyle(el).fontSize,
+      font: style.fontFamily,
+      fontSize: style.fontSize,
+      ...(id === "headline" && {
+        typography: {
+          family: style.fontFamily, size: style.fontSize, weight: style.fontWeight,
+          style: style.fontStyle, leading: style.lineHeight, tracking: style.letterSpacing,
+          alignment: style.textAlign,
+        },
+      }),
       rects: rects.map(rect),
     });
   }

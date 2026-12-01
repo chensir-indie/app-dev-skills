@@ -40,6 +40,9 @@ export function checkAssets(project, sources) {
       if (!hashes.has(file))
         throw new Error(`${slide.id}/${locale.id}: missing art ${file}`);
     }
+    for (const locales of Object.values(slide.captures ?? {}))
+      for (const file of Object.values(locales))
+        if (!hashes.has(file)) throw new Error(`${slide.id}: missing capture ${file}`);
     if (slide.phases) {
       const values = slide.phases.map((file) => {
         if (!hashes.has(file))
